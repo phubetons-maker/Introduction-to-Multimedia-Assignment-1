@@ -1,0 +1,156 @@
+#Digital Differential Analyzer (DDA) Line Drawing
+import IPython
+
+html_code = """
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>DDA Line Drawing</title>
+
+    <style>
+        body {
+            padding: 20px;
+        }
+
+        canvas {
+            border: 1px solid black;
+            cursor: crosshair;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <h2>Digital Differential Analyzer (DDA) Line Drawing</h2>
+
+    <canvas id="canvas"></canvas>
+
+    <br>
+
+    <button id="resetButton">Reset</button>
+
+
+    <script>
+
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = 500;
+        canvas.height = 300;
+        const points = [];
+
+        function getMousePosition(event) {
+
+            const rect = canvas.getBoundingClientRect();
+
+            return {
+                x: Math.round(event.clientX - rect.left),
+                y: Math.round(event.clientY - rect.top)
+            };
+
+        }
+
+        function drawPoint(point) {
+
+            ctx.fillRect(
+                point.x - 2,
+                point.y - 2,
+                4,
+                4
+            );
+
+        }
+
+        canvas.addEventListener("click", function(event) {
+            const newPoint = getMousePosition(event);
+
+
+           // (SAVE)
+            points.push(newPoint);
+
+            drawPoint(newPoint);
+
+            if (points.length >= 2) {
+
+                const previousPoint =
+                    points[points.length - 2];
+
+                ddaLine(
+                    previousPoint.x,
+                    previousPoint.y,
+                    newPoint.x,
+                    newPoint.y
+                );
+
+            }
+
+        });
+
+
+        // Reset button
+        document.getElementById("resetButton")
+            .addEventListener("click", function() {
+
+                // Remove all points
+                points.length = 0;
+
+
+                // Clear canvas
+                ctx.clearRect(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+            });
+
+
+        // ============================================
+        // DIGITAL DIFFERENTIAL ANALYZER (DDA)
+        // ============================================
+
+        function ddaLine(x0, y0, x1, y1) {
+
+            const dx = x1 - x0;
+            const dy = y1 - y0;
+
+            const steps = Math.max(
+                Math.abs(dx),
+                Math.abs(dy)
+            );
+
+            const xIncrement = dx / steps;
+            const yIncrement = dy / steps;
+
+            let x = x0;
+            let y = y0;
+
+            for (let i = 0; i <= steps; i++) {
+                ctx.fillRect(
+                    Math.round(x),
+                    Math.round(y),
+                    2,
+                    2
+                );
+
+                x += xIncrement;
+                y += yIncrement;
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
+"""
+
+display(IPython.display.HTML(html_code))
