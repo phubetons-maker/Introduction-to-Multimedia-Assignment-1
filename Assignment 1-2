@@ -1,0 +1,180 @@
+import IPython
+from google.colab import output
+
+html_code = """
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Interactive Bresenham Shape</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 20px;
+}
+
+canvas {
+    border: 1px solid black;
+    cursor: crosshair;
+}
+
+button {
+    margin-top: 10px;
+    padding: 8px 15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas id="myCanvas"></canvas>
+
+<br>
+
+<button onclick="closeShape()">Close Shape</button>
+<button onclick="resetCanvas()">Reset</button>
+
+<script>
+
+const canvas = document.getElementById('myCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = 500;
+canvas.height = 300;
+
+
+// Store all clicked points
+let points = [];
+
+
+// When the user clicks the canvas
+canvas.addEventListener('click', (event) => {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = Math.round(event.clientX - rect.left);
+    const y = Math.round(event.clientY - rect.top);
+
+
+    // Save the new point
+    points.push({ x, y });
+
+
+    // Draw the point
+    ctx.fillRect(x - 2, y - 2, 4, 4);
+
+
+    // If this is not the first point, connect it to the previous point
+    if (points.length > 1) {
+
+        let previous = points[points.length - 2];
+
+        bresenhamLine(
+            previous.x,
+            previous.y,
+            x,
+            y
+        );
+
+    }
+
+});
+
+
+// Close the shape
+function closeShape() {
+
+    // Need at least 3 points
+    if (points.length >= 3) {
+
+        let first = points[0];
+
+        let last = points[points.length - 1];
+
+
+        // Connect last point to first point
+        bresenhamLine(
+            last.x,
+            last.y,
+            first.x,
+            first.y
+        );
+
+    }
+
+}
+
+
+// Reset everything
+function resetCanvas() {
+
+    points = [];
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+}
+
+
+// Bresenham's Line Algorithm
+function bresenhamLine(x0, y0, x1, y1) {
+
+    let dx = Math.abs(x1 - x0);
+    let dy = Math.abs(y1 - y0);
+
+    let sx = (x0 < x1) ? 1 : -1;
+    let sy = (y0 < y1) ? 1 : -1;
+
+    let err = dx - dy;
+
+
+    while (true) {
+
+        ctx.fillRect(x0, y0, 2, 2);
+
+
+        if (x0 === x1 && y0 === y1) {
+            break;
+        }
+
+
+        let e2 = 2 * err;
+
+
+        if (e2 > -dy) {
+            err -= dy;
+            x0 += sx;
+        }
+
+
+        if (e2 < dx) {
+            err += dx;
+            y0 += sy;
+        }
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
+6888070 Phubet Onsri
+Explain Code:
+ Instead of just Click save point a and Point b to canvas the straight line
+ I decided to delete those unnessescary things,and add Array to save all those
+ lines instead and build a close shape and reset button to make it easier to 
+ use this canvas.
+What did I learn:
+I learned that sometimes all i need to do is calmdown and scrim look at all of the code and try to find the only main nessescary code and understand all those function well to modified it as i like.
+
+"""
+
+display(IPython.display.HTML(html_code))
